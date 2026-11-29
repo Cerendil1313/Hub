@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes jeux</title>
+  <meta name="description" content="Les mini-jeux de Cerendil1313 : SNAQUE, Pli scellé et Dernier fil.">
+  <style>
+    :root {
+      --fond: #f6f4ef;
+      --carte: #ffffff;
+      --texte: #1f1f1f;
+      --doux: #6b6b6b;
+      --bord: #e2ded5;
+      --accent: #1f1f1f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fond: #161616;
+        --carte: #202020;
+        --texte: #f0f0f0;
+        --doux: #a0a0a0;
+        --bord: #2f2f2f;
+        --accent: #f0f0f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--fond);
+      color: var(--texte);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    header { text-align: center; margin-bottom: 40px; }
+    h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    header p { margin: 0; color: var(--doux); }
+    main {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    a.jeu {
+      display: block;
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: 14px;
+      padding: 20px 22px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    a.jeu:hover, a.jeu:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      outline: none;
+    }
+    .ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    h2 { margin: 0; font-size: 1.2rem; }
+    .joueurs { font-size: .85rem; color: var(--doux); white-space: nowrap; }
+    a.jeu p { margin: 6px 0 0; color: var(--doux); }
+    footer { margin-top: 48px; font-size: .85rem; color: var(--doux); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mes jeux</h1>
+    <p>Choisis un jeu pour commencer.</p>
+  </header>
+
+  <main>
+    <a class="jeu" href="/SNAQUE/">
+      <div class="ligne">
+        <h2>SNAQUE</h2>
+        <span class="joueurs">Solo</span>
+      </div>
+      <p>Un Snake survolté où chaque pomme a son pépin.</p>
+    </a>
+
+    <a class="jeu" href="/AMOUR-et-LETTRES/">
+      <div class="ligne">
+        <h2>Pli scellé</h2>
+        <span class="joueurs">2 à 6 joueurs</span>
+      </div>
+      <p>Bluff et déduction aux cartes, chacun sur son téléphone.</p>
+    </a>
+
+    <a class="jeu" href="/Dernier-Fil/">
+      <div class="ligne">
+        <h2>Dernier fil</h2>
+        <span class="joueurs">3 à 10 joueurs</span>
+      </div>
+      <p>Bluff et déminage à rôles cachés, chacun sur son téléphone.</p>
+    </a>
+  </main>
+
+  <footer>Cerendil1313</footer>
+</body>
+</html>
