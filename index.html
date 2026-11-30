@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mes jeux</title>
-  <meta name="description" content="Les mini-jeux de Cerendil1313 : Snaque, Amour &amp; Lettres, Time Bamb, TowerD et Up's Time.">
+  <meta name="description" content="Les mini-jeux de Cerendil1313 : Snaque, TowerD, Amour &amp; Lettres, Time Bamb et Up's Time.">
   <style>
     :root {
       --fond: #f6f4ef;
@@ -40,19 +40,37 @@
     header { text-align: center; margin-bottom: 40px; }
     h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
     header p { margin: 0; color: var(--doux); }
+    .beta { font-size: .75rem; font-weight: 600; vertical-align: middle; border: 1px solid var(--bord); color: var(--doux); border-radius: 999px; padding: 2px 8px; letter-spacing: 0; }
+
     main {
       width: 100%;
-      max-width: 640px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
     }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; max-width: 560px; }
+    }
+    section { display: flex; flex-direction: column; gap: 14px; }
+    h2.colonne {
+      margin: 0 0 2px;
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--doux);
+    }
+
     a.jeu {
-      display: block;
+      display: flex;
+      gap: 16px;
+      align-items: center;
       background: var(--carte);
       border: 1px solid var(--bord);
       border-radius: 14px;
-      padding: 20px 22px;
+      padding: 14px;
       color: inherit;
       text-decoration: none;
       transition: transform .15s ease, border-color .15s ease;
@@ -62,11 +80,20 @@
       border-color: var(--accent);
       outline: none;
     }
-    .ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    h2 { margin: 0; font-size: 1.2rem; }
-    .joueurs { font-size: .85rem; color: var(--doux); white-space: nowrap; }
-    a.jeu p { margin: 6px 0 0; color: var(--doux); }
-    .beta { font-size: .75rem; font-weight: 600; vertical-align: middle; border: 1px solid var(--bord); color: var(--doux); border-radius: 999px; padding: 2px 8px; letter-spacing: 0; }
+    a.jeu img {
+      width: 88px;
+      height: 88px;
+      flex: none;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+    .infos { min-width: 0; }
+    h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+    .version { font-size: .8rem; font-weight: 500; opacity: .4; margin-left: 6px; }
+    .desc { margin: 4px 0 0; color: var(--doux); font-size: .95rem; line-height: 1.4; }
+    .joueurs { margin: 6px 0 0; font-size: .8rem; opacity: .4; }
+
     footer { margin-top: 48px; font-size: .85rem; color: var(--doux); }
   </style>
 </head>
@@ -77,46 +104,60 @@
   </header>
 
   <main>
-    <a class="jeu" href="/SNAQUE/">
-      <div class="ligne">
-        <h2>Snaque</h2>
-        <span class="joueurs">Solo</span>
-      </div>
-      <p>Un Snake survolté où chaque pomme a son pépin.</p>
-    </a>
+    <section aria-labelledby="col-solo">
+      <h2 class="colonne" id="col-solo">Solo</h2>
 
-    <a class="jeu" href="/AMOUR-et-LETTRES/">
-      <div class="ligne">
-        <h2>Amour &amp; Lettres</h2>
-        <span class="joueurs">2 à 6 joueurs</span>
-      </div>
-      <p>Bluff et déduction aux cartes, chacun sur son téléphone.</p>
-    </a>
+      <a class="jeu" href="/SNAQUE/">
+        <img src="vignettes/snaque.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>Snaque<span class="version">v1.2</span></h3>
+          <p class="desc">Un Snake survolté où chaque pomme a son pépin.</p>
+          <p class="joueurs">1 joueur, ou 1 contre 1 en ligne</p>
+        </div>
+      </a>
 
-    <a class="jeu" href="/Dernier-Fil/">
-      <div class="ligne">
-        <h2>Time Bamb</h2>
-        <span class="joueurs">3 à 10 joueurs</span>
-      </div>
-      <p>Bluff et déminage à rôles cachés, chacun sur son téléphone.</p>
-    </a>
-    <a class="jeu" href="/TowerD/">
-      <div class="ligne">
-        <h2>TowerD</h2>
-        <span class="joueurs">Solo</span>
-      </div>
-      <p>Un tower defense de l’univers Snaque où ton serpent est le rempart.</p>
-    </a>
+      <a class="jeu" href="/TowerD/">
+        <img src="vignettes/towerd.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>TowerD<span class="version">bêta</span></h3>
+          <p class="desc">Un tower defense de l’univers Snaque où ton serpent est le rempart.</p>
+          <p class="joueurs">1 joueur</p>
+        </div>
+      </a>
+    </section>
 
-    <a class="jeu" href="/Up-s-Time/">
-      <div class="ligne">
-        <h2>Up's Time</h2>
-        <span class="joueurs">4 à 9 joueurs</span>
-      </div>
-      <p>Faire deviner des cartes à son équipe : décrire, un seul mot, puis mimer.</p>
-    </a>
+    <section aria-labelledby="col-multi">
+      <h2 class="colonne" id="col-multi">Multijoueur</h2>
+
+      <a class="jeu" href="/AMOUR-et-LETTRES/">
+        <img src="vignettes/amour-et-lettres.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>Amour &amp; Lettres<span class="version">bêta</span></h3>
+          <p class="desc">Bluff et déduction aux cartes, chacun sur son téléphone.</p>
+          <p class="joueurs">2 à 6 joueurs</p>
+        </div>
+      </a>
+
+      <a class="jeu" href="/Dernier-Fil/">
+        <img src="vignettes/time-bamb.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>Time Bamb<span class="version">V1.2</span></h3>
+          <p class="desc">Bluff et déminage à rôles cachés, chacun sur son téléphone.</p>
+          <p class="joueurs">3 à 10 joueurs</p>
+        </div>
+      </a>
+
+      <a class="jeu" href="/Up-s-Time/">
+        <img src="vignettes/up-s-time.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>Up's Time<span class="version">bêta</span></h3>
+          <p class="desc">Faire deviner des cartes à son équipe : décrire, un seul mot, puis mimer.</p>
+          <p class="joueurs">4 à 9 joueurs</p>
+        </div>
+      </a>
+    </section>
   </main>
 
-  <footer>Cerendil1313 · Accueil v0.3 (bêta)</footer>
+  <footer>Cerendil1313 · Accueil v0.4 (bêta)</footer>
 </body>
 </html>
