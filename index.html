@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mes jeux</title>
-  <meta name="description" content="Les mini-jeux de Cerendil1313 : SNAQUE, Pli scellé et Dernier fil.">
+  <meta name="description" content="Les mini-jeux de Cerendil1313 : SNAQUE, Pli scellé, Dernier fil, Serpentin et Trois Manches.">
   <style>
     :root {
       --fond: #f6f4ef;
@@ -66,12 +66,13 @@
     h2 { margin: 0; font-size: 1.2rem; }
     .joueurs { font-size: .85rem; color: var(--doux); white-space: nowrap; }
     a.jeu p { margin: 6px 0 0; color: var(--doux); }
+    .beta { font-size: .75rem; font-weight: 600; vertical-align: middle; border: 1px solid var(--bord); color: var(--doux); border-radius: 999px; padding: 2px 8px; letter-spacing: 0; }
     footer { margin-top: 48px; font-size: .85rem; color: var(--doux); }
   </style>
 </head>
 <body>
   <header>
-    <h1>Mes jeux</h1>
+    <h1>Mes jeux <span class="beta">bêta</span></h1>
     <p>Choisis un jeu pour commencer.</p>
   </header>
 
@@ -99,8 +100,23 @@
       </div>
       <p>Bluff et déminage à rôles cachés, chacun sur son téléphone.</p>
     </a>
+    <a class="jeu" href="/TowerD/TowerD.html">
+      <div class="ligne">
+        <h2>Serpentin</h2>
+        <span class="joueurs">Solo</span>
+      </div>
+      <p>Un tower defense de l’univers SNAQUE où ton serpent est le rempart.</p>
+    </a>
+
+    <a class="jeu" href="/Up-s-Time/Up's%20Time.html">
+      <div class="ligne">
+        <h2>Trois Manches</h2>
+        <span class="joueurs">4 à 9 joueurs</span>
+      </div>
+      <p>Faire deviner des cartes à son équipe : décrire, un seul mot, puis mimer.</p>
+    </a>
   </main>
 
-  <footer>Cerendil1313</footer>
+  <footer>Cerendil1313 · Accueil v0.2 (bêta)</footer>
 </body>
 </html>
