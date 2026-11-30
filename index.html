@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mes jeux humblement Vibe Codés</title>
-  <meta name="description" content="Les mini-jeux de Cerendil1313 : Snaque, TowerD, Amour &amp; Lettres, Time Bamb et Up's Time.">
+  <meta name="description" content="Les mini-jeux de Cerendil1313 : Snaque, TowerD, ÉcuClicker, Amour &amp; Lettres, Time Bamb et Up's Time.">
   <style>
     :root {
       --fond: #f6f4ef;
@@ -110,17 +110,25 @@
       <a class="jeu" href="/SNAQUE/">
         <img src="vignettes/snaque.png?v=2" alt="" width="88" height="88">
         <div class="infos">
-          <h3>Snaque<span class="version" data-src="/SNAQUE/">v1.2.1</span></h3>
+          <h3>Snaque<span class="version" data-src="/SNAQUE/">v1.3</span></h3>
           <p class="desc">Un Snake survolté où chaque pomme a son pépin.</p>
           <p class="joueurs">1 joueur, ou 1 contre 1 en ligne</p>
         </div>
       </a>
 
       <a class="jeu" href="/TowerD/">
-        <img src="vignettes/towerd.png?v=2" alt="" width="88" height="88">
+        <img src="vignettes/towerd.png?v=3" alt="" width="88" height="88">
         <div class="infos">
-          <h3>TowerD<span class="version" data-src="/TowerD/">bêta</span></h3>
+          <h3>TowerD<span class="version" data-src="/TowerD/">v1.0</span></h3>
           <p class="desc">Un tower defense dans le Paris de 1889 : tiens la nuit jusqu’à l’aube.</p>
+          <p class="joueurs">1 joueur</p>
+        </div>
+      </a>
+      <a class="jeu" href="/-cuClicker/">
+        <img src="vignettes/ecuclicker.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>ÉcuClicker<span class="version" data-src="/-cuClicker/">v1.0.1</span></h3>
+          <p class="desc">Un clicker de dark fantasy : frappe l’enclume, bâtis ton royaume, puis passe le marteau à ton héritier.</p>
           <p class="joueurs">1 joueur</p>
         </div>
       </a>
@@ -158,7 +166,7 @@
     </section>
   </main>
 
-  <footer>Cerendil1313 · Accueil v1.0</footer>
+  <footer>Cerendil1313 · Accueil v1.1</footer>
 
   <script>
     // Chaque version est lue directement dans la page du jeu (celle qui s'affiche dans le jeu).
@@ -170,6 +178,11 @@
           var doc = new DOMParser().parseFromString(html, 'text/html');
           var src = doc.querySelector('[data-version]') || doc.getElementById('verN') || doc.querySelector('.ver');
           var v = src && (src.getAttribute('data-version') || src.textContent).trim();
+          if (!v) {
+            // Version écrite seulement dans le code du jeu (const VERSION = '1.0.1')
+            var m = html.match(/const\s+VERSION\s*=\s*['"]([^'"]+)['"]/);
+            if (m) v = 'v' + m[1];
+          }
           if (v) el.textContent = v;
         })
         .catch(function () {});
