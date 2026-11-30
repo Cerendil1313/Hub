@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mes jeux</title>
+  <title>Mes jeux humblement Vibe Codés</title>
   <meta name="description" content="Les mini-jeux de Cerendil1313 : Snaque, TowerD, Amour &amp; Lettres, Time Bamb et Up's Time.">
   <style>
     :root {
@@ -40,7 +40,7 @@
     header { text-align: center; margin-bottom: 40px; }
     h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
     header p { margin: 0; color: var(--doux); }
-    .beta { font-size: .75rem; font-weight: 600; vertical-align: middle; border: 1px solid var(--bord); color: var(--doux); border-radius: 999px; padding: 2px 8px; letter-spacing: 0; }
+    header a { color: inherit; text-underline-offset: 3px; }
 
     main {
       width: 100%;
@@ -99,8 +99,8 @@
 </head>
 <body>
   <header>
-    <h1>Mes jeux <span class="beta">bêta</span></h1>
-    <p>Choisis un jeu pour commencer.</p>
+    <h1>Mes jeux humblement Vibe Codés</h1>
+    <p>Preneur de tout retour : <a href="mailto:cerendil.cerendox@gmail.com">cerendil.cerendox@gmail.com</a></p>
   </header>
 
   <main>
@@ -110,7 +110,7 @@
       <a class="jeu" href="/SNAQUE/">
         <img src="vignettes/snaque.png" alt="" width="88" height="88">
         <div class="infos">
-          <h3>Snaque<span class="version">v1.2</span></h3>
+          <h3>Snaque<span class="version" data-src="/SNAQUE/">v1.2.1</span></h3>
           <p class="desc">Un Snake survolté où chaque pomme a son pépin.</p>
           <p class="joueurs">1 joueur, ou 1 contre 1 en ligne</p>
         </div>
@@ -119,7 +119,7 @@
       <a class="jeu" href="/TowerD/">
         <img src="vignettes/towerd.png" alt="" width="88" height="88">
         <div class="infos">
-          <h3>TowerD<span class="version">bêta</span></h3>
+          <h3>TowerD<span class="version" data-src="/TowerD/">bêta</span></h3>
           <p class="desc">Un tower defense de l’univers Snaque où ton serpent est le rempart.</p>
           <p class="joueurs">1 joueur</p>
         </div>
@@ -132,7 +132,7 @@
       <a class="jeu" href="/AMOUR-et-LETTRES/">
         <img src="vignettes/amour-et-lettres.png" alt="" width="88" height="88">
         <div class="infos">
-          <h3>Amour &amp; Lettres<span class="version">bêta</span></h3>
+          <h3>Amour &amp; Lettres<span class="version" data-src="/AMOUR-et-LETTRES/">bêta</span></h3>
           <p class="desc">Bluff et déduction aux cartes, chacun sur son téléphone.</p>
           <p class="joueurs">2 à 6 joueurs</p>
         </div>
@@ -141,7 +141,7 @@
       <a class="jeu" href="/Dernier-Fil/">
         <img src="vignettes/time-bamb.png" alt="" width="88" height="88">
         <div class="infos">
-          <h3>Time Bamb<span class="version">V1.2</span></h3>
+          <h3>Time Bamb<span class="version" data-src="/Dernier-Fil/">V1.3</span></h3>
           <p class="desc">Bluff et déminage à rôles cachés, chacun sur son téléphone.</p>
           <p class="joueurs">3 à 10 joueurs</p>
         </div>
@@ -150,7 +150,7 @@
       <a class="jeu" href="/Up-s-Time/">
         <img src="vignettes/up-s-time.png" alt="" width="88" height="88">
         <div class="infos">
-          <h3>Up's Time<span class="version">bêta</span></h3>
+          <h3>Up's Time<span class="version" data-src="/Up-s-Time/">bêta</span></h3>
           <p class="desc">Faire deviner des cartes à son équipe : décrire, un seul mot, puis mimer.</p>
           <p class="joueurs">4 à 9 joueurs</p>
         </div>
@@ -158,6 +158,22 @@
     </section>
   </main>
 
-  <footer>Cerendil1313 · Accueil v0.4 (bêta)</footer>
+  <footer>Cerendil1313 · Accueil v1.0</footer>
+
+  <script>
+    // Chaque version est lue directement dans la page du jeu (celle qui s'affiche dans le jeu).
+    // Si la lecture échoue, la version écrite ci-dessus reste affichée.
+    document.querySelectorAll('.version[data-src]').forEach(function (el) {
+      fetch(el.dataset.src, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var src = doc.querySelector('[data-version]') || doc.getElementById('verN') || doc.querySelector('.ver');
+          var v = src && (src.getAttribute('data-version') || src.textContent).trim();
+          if (v) el.textContent = v;
+        })
+        .catch(function () {});
+    });
+  </script>
 </body>
 </html>
