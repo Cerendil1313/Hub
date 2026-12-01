@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Mes jeux humblement Vibe Codés",
+  "short_name": "Mes jeux",
+  "description": "Tous les jeux de Cerendil1313 en plein écran : Snaque, TowerD, ÉcuClicker, Amour & Lettres, Time Bamb, Up's Time…",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#161616",
+  "theme_color": "#161616",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

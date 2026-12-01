@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Mes jeux</title>
+  <meta name="description" content="L'appli des jeux de Cerendil1313 : tous les jeux en plein écran.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mes jeux">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+
+  <!-- Le style de la page d'accueil est recopié ici au lancement : l'appli a toujours le même look que le site. -->
+  <style id="style-accueil"></style>
+
+  <!-- Réglages propres à l'appli (placés après, donc prioritaires) -->
+  <style>
+    html { background: #f6f4ef; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    @media (prefers-color-scheme: dark) { html { background: #161616; } }
+    html, body { overscroll-behavior: none; }
+    body {
+      margin: 0;
+      padding: calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 20px)
+               calc(env(safe-area-inset-bottom) + 32px) calc(env(safe-area-inset-left) + 20px);
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.avec-installer { padding-bottom: calc(env(safe-area-inset-bottom) + 130px); }
+    /* Bande sombre derrière l'heure et la batterie (iPhone), pour qu'elles restent lisibles */
+    body::before {
+      content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+      height: env(safe-area-inset-top); background: #111; pointer-events: none;
+    }
+    #accueil { display: contents; }
+    body.en-jeu { overflow: hidden; }
+    body.en-jeu #accueil, body.en-jeu #installer { display: none !important; }
+
+    .appli-etat {
+      margin: 28vh auto 0; text-align: center; color: #6b6b6b;
+      font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .appli-etat button {
+      margin-top: 14px; padding: 10px 18px; border-radius: 10px; border: 1px solid currentColor;
+      background: transparent; color: inherit; font: inherit; font-weight: 600;
+    }
+
+    /* ---------- Le jeu, en plein écran ---------- */
+    #jeu { position: fixed; inset: 0; z-index: 10; background: #000; }
+    #jeu[hidden] { display: none; }
+    #jeu iframe {
+      position: absolute; display: block; border: 0;
+      top: env(safe-area-inset-top); left: env(safe-area-inset-left);
+      width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+      height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      opacity: 0; transition: opacity .2s ease;
+    }
+    #jeu iframe.pret { opacity: 1; }
+    #chargement {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      color: #f0f0f0; font: 600 1.05rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #chargement[hidden] { display: none; }
+    #chargement img {
+      width: 96px; height: 96px; border-radius: 18px; object-fit: cover;
+      animation: respire 1.1s ease-in-out infinite alternate;
+    }
+    #chargement img:not([src]), #chargement img[src=""] { visibility: hidden; }
+    @keyframes respire { from { transform: scale(.94); opacity: .75; } to { transform: scale(1); opacity: 1; } }
+
+    /* ---------- Poignée pour revenir au menu (déplaçable) ---------- */
+    #poignee {
+      position: fixed; z-index: 20; top: 45%; left: 0;
+      width: 26px; height: 54px; padding: 0; margin: 0;
+      display: none; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,.22); border-left: 0;
+      border-radius: 0 14px 14px 0;
+      background: rgba(18,18,18,.66); color: #fff;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      box-shadow: 0 2px 10px rgba(0,0,0,.25);
+      touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      cursor: grab; transition: opacity .5s ease;
+    }
+    body.en-jeu #poignee { display: flex; }
+    #poignee.droite { border-left: 1px solid rgba(255,255,255,.22); border-right: 0; border-radius: 14px 0 0 14px; }
+    #poignee.repos { opacity: .4; }
+    #poignee.glisse { transition: none; opacity: 1; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); cursor: grabbing; }
+    #poignee svg { width: 15px; height: 15px; display: block; }
+
+    /* ---------- Petit menu pendant une partie ---------- */
+    #feuille {
+      position: fixed; inset: 0; z-index: 40;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(0,0,0,.45);
+      padding: 16px calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #feuille[hidden] { display: none; }
+    .feuille-carte {
+      width: 100%; max-width: 420px; box-sizing: border-box;
+      background: #fff; color: #1f1f1f; border-radius: 20px; padding: 18px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.3);
+      animation: monte .18s ease-out;
+    }
+    @keyframes monte { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .feuille-tete { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .feuille-tete img { width: 48px; height: 48px; border-radius: 11px; object-fit: cover; flex: none; }
+    .feuille-tete img[src=""] { display: none; }
+    .feuille-tete h2 { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+    .feuille-carte button {
+      display: block; width: 100%; margin-top: 8px; padding: 14px 16px;
+      border-radius: 12px; border: 1px solid #e2ded5; background: transparent; color: inherit;
+      font: 600 1rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; cursor: pointer;
+    }
+    .feuille-carte button.principal { background: #1f1f1f; color: #fff; border-color: #1f1f1f; }
+    @media (prefers-color-scheme: dark) {
+      .feuille-carte { background: #202020; color: #f0f0f0; }
+      .feuille-carte button { border-color: #2f2f2f; }
+      .feuille-carte button.principal { background: #f0f0f0; color: #161616; border-color: #f0f0f0; }
+    }
+
+    /* ---------- Bandeau « installer l'appli » (seulement dans le navigateur) ---------- */
+    #installer {
+      position: fixed; z-index: 25;
+      left: calc(env(safe-area-inset-left) + 12px); right: calc(env(safe-area-inset-right) + 12px);
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      max-width: 560px; margin: 0 auto; box-sizing: border-box;
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      border-radius: 16px; background: #1f1f1f; color: #f6f4ef;
+      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      font: .9rem/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #installer[hidden] { display: none; }
+    #installer > img { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+    .installer-texte { flex: 1; min-width: 0; }
+    .installer-texte strong { display: block; font-size: 1rem; margin-bottom: 1px; }
+    .installer-texte svg { width: 1em; height: 1em; vertical-align: -.15em; }
+    #installer-bouton {
+      flex: none; padding: 10px 14px; border-radius: 10px; border: 0;
+      background: #f6f4ef; color: #1f1f1f; font: 700 .95rem system-ui, -apple-system, sans-serif; cursor: pointer;
+    }
+    #installer-bouton[hidden] { display: none; }
+    #installer-fermer {
+      flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: transparent;
+      color: inherit; font-size: 22px; line-height: 1; opacity: .6; cursor: pointer;
+    }
+    @media (prefers-color-scheme: dark) {
+      #installer { background: #f0f0f0; color: #161616; }
+      #installer-bouton { background: #161616; color: #f0f0f0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ici s'affiche la page d'accueil du site, recopiée en direct -->
+  <div id="accueil"><p class="appli-etat">Chargement des jeux…</p></div>
+
+  <div id="jeu" hidden>
+    <div id="chargement"><img alt=""><span id="chargement-titre"></span></div>
+  </div>
+
+  <button id="poignee" type="button" aria-label="Menu de la partie (glisser pour déplacer)">
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <rect x="1" y="1" width="6" height="6" rx="1.6"/><rect x="9" y="1" width="6" height="6" rx="1.6"/>
+      <rect x="1" y="9" width="6" height="6" rx="1.6"/><rect x="9" y="9" width="6" height="6" rx="1.6"/>
+    </svg>
+  </button>
+
+  <div id="feuille" hidden role="dialog" aria-modal="true" aria-labelledby="feuille-titre">
+    <div class="feuille-carte">
+      <div class="feuille-tete"><img id="feuille-image" src="" alt=""><h2 id="feuille-titre"></h2></div>
+      <button type="button" class="principal" data-action="continuer">Continuer à jouer</button>
+      <button type="button" data-action="recharger">Recharger le jeu</button>
+      <button type="button" data-action="menu">Retour au menu des jeux</button>
+    </div>
+  </div>
+
+  <div id="installer" hidden>
+    <img src="icones/icone-192.png" alt="">
+    <div class="installer-texte"><strong>Installer l'appli</strong><span id="installer-aide"></span></div>
+    <button id="installer-bouton" type="button" hidden>Installer</button>
+    <button id="installer-fermer" type="button" aria-label="Masquer">×</button>
+  </div>
+
+  <div id="sonde" aria-hidden="true" style="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var VERSION_APPLI = '1.0';
+    var ADRESSE_ACCUEIL = new URL('../', location.href).href;          // la page d'accueil du site (inchangée)
+    var CHEMIN_ACCUEIL = new URL(ADRESSE_ACCUEIL).pathname;
+    var CHEMIN_APPLI = new URL('./', location.href).pathname;
+    var CLE_COPIE = 'appli-accueil-copie';
+    var CLE_POIGNEE = 'appli-poignee';
+    var CLE_COULEURS = 'appli-couleurs';
+
+    var estAppli = matchMedia('(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)').matches
+      || navigator.standalone === true;
+    var estIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    document.documentElement.classList.toggle('appli', estAppli);
+
+    function $(id) { return document.getElementById(id); }
+    function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
+    function ecrire(cle, val) { try { localStorage.setItem(cle, JSON.stringify(val)); } catch (e) {} }
+
+    /* =====================================================================
+       1. LE MENU : copie vivante de la page d'accueil du site
+       ===================================================================== */
+    var zone = $('accueil');
+    var htmlAffiche = '';
+    var premierAffichageFait = false;
+
+    function absolu(url, base) { try { return new URL(url, base).href; } catch (e) { return url; } }
+
+    function afficherAccueil(html, base) {
+      if (html === htmlAffiche) return;
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+
+      // Le style de l'accueil
+      var css = '';
+      doc.querySelectorAll('style').forEach(function (s) { css += s.textContent + '\n'; });
+      $('style-accueil').textContent = css;
+      document.querySelectorAll('link[data-accueil]').forEach(function (l) { l.remove(); });
+      doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach(function (l) {
+        var n = document.createElement('link');
+        n.rel = 'stylesheet'; n.href = absolu(l.getAttribute('href'), base); n.setAttribute('data-accueil', '');
+        document.head.appendChild(n);
+      });
+
+      // Le contenu, avec des adresses complètes (l'appli est dans un sous-dossier)
+      var scripts = [];
+      doc.body.querySelectorAll('script').forEach(function (s) { scripts.push(s); s.remove(); });
+      ['src', 'href', 'data-src', 'poster'].forEach(function (att) {
+        doc.body.querySelectorAll('[' + att + ']').forEach(function (el) {
+          var v = el.getAttribute(att);
+          if (v && v.charAt(0) !== '#' && !/^(mailto|tel|javascript|data):/i.test(v)) el.setAttribute(att, absolu(v, base));
+        });
+      });
+      doc.body.querySelectorAll('[srcset]').forEach(function (el) {
+        el.setAttribute('srcset', el.getAttribute('srcset').split(',').map(function (p) {
+          var b = p.trim().split(/\s+/); b[0] = absolu(b[0], base); return b.join(' ');
+        }).join(', '));
+      });
+      zone.innerHTML = doc.body.innerHTML;
+
+      var pied = zone.querySelector('footer');
+      if (pied) pied.appendChild(document.createTextNode(' · Appli v' + VERSION_APPLI));
+
+      // Les scripts de l'accueil (ex. lecture des versions dans chaque jeu)
+      scripts.forEach(function (s) {
+        var n = document.createElement('script');
+        if (s.getAttribute('src')) n.src = absolu(s.getAttribute('src'), base);
+        else n.textContent = s.textContent;
+        zone.appendChild(n);
+      });
+
+      htmlAffiche = html;
+      apresPremierAffichage();
+    }
+
+    function afficherErreur() {
+      zone.innerHTML = '<div class="appli-etat"><p>Impossible de charger la liste des jeux.<br>Vérifie ta connexion internet.</p>' +
+        '<button type="button" id="reessayer">Réessayer</button></div>';
+      $('reessayer').onclick = function () {
+        zone.innerHTML = '<p class="appli-etat">Chargement des jeux…</p>';
+        chargerAccueil();
+      };
+      apresPremierAffichage();
+    }
+
+    var chargementEnCours = false;
+    function chargerAccueil() {
+      if (chargementEnCours) return;
+      chargementEnCours = true;
+      fetch(ADRESSE_ACCUEIL, { cache: 'no-cache' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          var base = r.url || ADRESSE_ACCUEIL;
+          return r.text().then(function (t) { return { html: t, base: base }; });
+        })
+        .then(function (o) {
+          chargementEnCours = false;
+          if (!/<html|<body|<main/i.test(o.html)) throw new Error('page inattendue');
+          ecrire(CLE_COPIE, o);
+          if (!jeuCourant) afficherAccueil(o.html, o.base);
+          else accueilEnAttente = o;
+        })
+        .catch(function () {
+          chargementEnCours = false;
+          if (!htmlAffiche) afficherErreur();
+        });
+    }
+    var accueilEnAttente = null;
+
+    /* =====================================================================
+       2. LANCER UN JEU EN PLEIN ÉCRAN
+       ===================================================================== */
+    var ecranJeu = $('jeu'), chargement = $('chargement');
+    var cadre = null, jeuCourant = null, positionMenu = 0;
+    var couleurs = lire(CLE_COULEURS) || {};
+
+    function cheminDe(url) { var u = new URL(url); return u.pathname + u.search; }
+
+    // Fond de l'écran de jeu (bords autour du jeu, écran de chargement) + texte lisible dessus
+    function colorerFond(c) {
+      ecranJeu.style.background = c;
+      var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(ecranJeu).backgroundColor);
+      var clair = m && (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) > 160;
+      chargement.style.color = clair ? '#1f1f1f' : '#f0f0f0';
+    }
+
+    function infosDuLien(a) {
+      var titre = '';
+      var h = a.querySelector('h1, h2, h3, h4');
+      if (h) {
+        var c = h.cloneNode(true);
+        c.querySelectorAll('.version').forEach(function (v) { v.remove(); });
+        titre = c.textContent.trim();
+      }
+      if (!titre) titre = (a.textContent || '').trim().split('\n')[0].trim();
+      var img = a.querySelector('img');
+      return { titre: titre, image: img ? img.src : '' };
+    }
+
+    function infosPourAdresse(url) {
+      var chemin = new URL(url).pathname;
+      var liens = zone.querySelectorAll('a[href]');
+      for (var i = 0; i < liens.length; i++) {
+        try { if (new URL(liens[i].href).pathname === chemin) return infosDuLien(liens[i]); } catch (e) {}
+      }
+      return { titre: decodeURIComponent(chemin.replace(/^\/|\/$/g, '').split('/').pop() || 'Jeu'), image: '' };
+    }
+
+    function estAccueilOuAppli(chemin) {
+      return chemin === CHEMIN_ACCUEIL || chemin === CHEMIN_ACCUEIL + 'index.html' || chemin.indexOf(CHEMIN_APPLI) === 0;
+    }
+
+    // Un toucher sur un jeu de la liste : on l'ouvre dans l'appli au lieu de quitter la page
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || !zone.contains(a)) return;
+      if (a.target && a.target !== '_self') return;
+      if (a.hasAttribute('download')) return;
+      var url;
+      try { url = new URL(a.href); } catch (x) { return; }
+      if (url.origin !== location.origin) return;           // mail, autres sites : comportement normal
+      if (estAccueilOuAppli(url.pathname)) {
+        e.preventDefault();
+        if (url.hash && document.getElementById(url.hash.slice(1))) document.getElementById(url.hash.slice(1)).scrollIntoView();
+        return;
+      }
+      e.preventDefault();
+      ouvrirJeu(url.href, infosDuLien(a));
+    });
+
+    function ouvrirJeu(url, infos, sansHistorique) {
+      if (jeuCourant) fermerJeu(true);
+      jeuCourant = { url: url, titre: infos.titre, image: infos.image };
+      positionMenu = window.scrollY || 0;
+      document.body.classList.add('en-jeu');
+
+      ecranJeu.hidden = false;
+      colorerFond(couleurs[cheminDe(url)] || '#000');
+      chargement.querySelector('img').src = infos.image || '';
+      $('chargement-titre').textContent = infos.titre || '';
+      chargement.hidden = false;
+      ecranJeu.hidden = false;
+
+      cadre = document.createElement('iframe');
+      cadre.title = infos.titre || 'Jeu';
+      cadre.setAttribute('allow', 'fullscreen; autoplay; clipboard-read; clipboard-write; screen-wake-lock; web-share; microphone; camera; gyroscope; accelerometer');
+      cadre.setAttribute('allowfullscreen', '');
+      cadre.addEventListener('load', surChargementDuJeu);
+      cadre.src = url;
+      ecranJeu.appendChild(cadre);
+
+      if (!sansHistorique) history.pushState({ jeu: url }, '', '#jeu=' + encodeURI(cheminDe(url)));
+      montrerPoignee();
+    }
+
+    function couleurDuJeu(doc) {
+      var metas = doc.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < metas.length; i++) {
+        var m = metas[i].getAttribute('media');
+        if (metas[i].content && (!m || matchMedia(m).matches)) return metas[i].content;
+      }
+      function opaque(c) { return c && c !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(c); }
+      var c = doc.body && getComputedStyle(doc.body).backgroundColor;
+      if (opaque(c)) return c;
+      c = getComputedStyle(doc.documentElement).backgroundColor;
+      if (opaque(c)) return c;
+      return '#000';
+    }
+
+    function surChargementDuJeu() {
+      if (!cadre || !jeuCourant) return;
+      try {
+        var w = cadre.contentWindow, d = cadre.contentDocument;
+        // Si le jeu renvoie vers l'accueil du site, on revient simplement au menu de l'appli
+        if (w.location.href !== 'about:blank' && estAccueilOuAppli(w.location.pathname)) { retourAuMenu(); return; }
+        if (d) {
+          var c = couleurDuJeu(d);
+          colorerFond(c);
+          couleurs[cheminDe(jeuCourant.url)] = c;
+          ecrire(CLE_COULEURS, couleurs);
+        }
+      } catch (e) { /* page d'un autre site : on ne touche à rien */ }
+      chargement.hidden = true;
+      cadre.classList.add('pret');
+      try { cadre.contentWindow.focus(); } catch (e) {}
+    }
+
+    // Fermeture propre : le jeu est d'abord « quitté » comme une page normale, ce qui lui laisse
+    // le temps d'enregistrer la partie (ex. ÉcuClicker), puis le cadre est retiré.
+    function fermerJeu(silencieux, quandRetire) {
+      fermerFeuille();
+      if (cadre) {
+        var vieux = cadre; cadre = null;
+        vieux.removeEventListener('load', surChargementDuJeu);
+        vieux.style.display = 'none';
+        var fait = false;
+        var retirer = function () {
+          if (fait) return; fait = true;
+          vieux.remove();
+          if (quandRetire) quandRetire();
+        };
+        vieux.addEventListener('load', retirer);
+        setTimeout(retirer, 600);
+        try { vieux.contentWindow.location.replace('about:blank'); } catch (e) { retirer(); }
+      } else if (quandRetire) quandRetire();
+      jeuCourant = null;
+      ecranJeu.hidden = true;
+      document.body.classList.remove('en-jeu');
+      if (!silencieux) {
+        window.scrollTo(0, positionMenu);
+        if (accueilEnAttente) { var o = accueilEnAttente; accueilEnAttente = null; afficherAccueil(o.html, o.base); }
+      }
+    }
+
+    // Retour au menu demandé depuis l'appli (bouton) : on ferme le jeu et on nettoie l'historique
+    var ignorerRetour = false;
+    function retourAuMenu() {
+      fermerJeu(false, function () {
+        if (jeuCourant || !(history.state && history.state.jeu)) return;
+        ignorerRetour = true;
+        history.back();
+        setTimeout(function () {             // filet de sécurité si le retour n'a rien fait
+          ignorerRetour = false;
+          if (!jeuCourant && /^#jeu=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+        }, 600);
+      });
+    }
+
+    // Bouton/geste « retour » d'Android pendant une partie : on demande au lieu de quitter
+    window.addEventListener('popstate', function (e) {
+      if (ignorerRetour) { ignorerRetour = false; return; }
+      var etat = e.state;
+      if (jeuCourant && !(etat && etat.jeu)) {
+        if (!$('feuille').hidden) { fermerJeu(false); return; }   // deuxième « retour » : on revient au menu
+        history.pushState({ jeu: jeuCourant.url }, '', '#jeu=' + encodeURI(cheminDe(jeuCourant.url)));
+        ouvrirFeuille();
+        return;
+      }
+      if (!jeuCourant && etat && etat.jeu) ouvrirJeu(etat.jeu, infosPourAdresse(etat.jeu), true);
+    });
+
+    // Adresse du type …/app/#jeu=/SNAQUE/ : on ouvre directement ce jeu (utile après un rechargement)
+    function apresPremierAffichage() {
+      if (premierAffichageFait) return;
+      premierAffichageFait = true;
+      var m = /^#jeu=(.+)$/.exec(location.hash);
+      if (!m) return;
+      var url;
+      try { url = new URL(decodeURI(m[1]), location.origin); } catch (e) { return; }
+      history.replaceState(null, '', location.pathname + location.search);
+      if (url.origin === location.origin && !estAccueilOuAppli(url.pathname)) ouvrirJeu(url.href, infosPourAdresse(url.href));
+    }
+
+    /* =====================================================================
+       3. LA POIGNÉE (déplaçable) ET LE PETIT MENU DE PARTIE
+       ===================================================================== */
+    var poignee = $('poignee');
+    var placePoignee = lire(CLE_POIGNEE) || { cote: 'gauche', y: 0.45 };
+    var minuterieRepos = null;
+
+    function marges() {
+      var s = getComputedStyle($('sonde'));
+      return { haut: parseFloat(s.paddingTop) || 0, droite: parseFloat(s.paddingRight) || 0,
+               bas: parseFloat(s.paddingBottom) || 0, gauche: parseFloat(s.paddingLeft) || 0 };
+    }
+
+    function placerPoignee() {
+      var m = marges(), h = poignee.offsetHeight || 54, w = poignee.offsetWidth || 26;
+      var haut = Math.max(m.haut + 6, Math.min(window.innerHeight - m.bas - h - 6, placePoignee.y * window.innerHeight));
+      poignee.style.top = haut + 'px';
+      poignee.classList.toggle('droite', placePoignee.cote === 'droite');
+      poignee.style.left = placePoignee.cote === 'droite' ? (window.innerWidth - m.droite - w) + 'px' : m.gauche + 'px';
+    }
+
+    function reveiller() {
+      poignee.classList.remove('repos');
+      clearTimeout(minuterieRepos);
+      minuterieRepos = setTimeout(function () { poignee.classList.add('repos'); }, 2500);
+    }
+
+    function montrerPoignee() { placerPoignee(); reveiller(); }
+
+    var depart = null, glisse = false;
+    poignee.addEventListener('pointerdown', function (e) {
+      depart = { x: e.clientX, y: e.clientY };
+      glisse = false;
+      try { poignee.setPointerCapture(e.pointerId); } catch (x) {}
+      reveiller();
+    });
+    poignee.addEventListener('pointermove', function (e) {
+      if (!depart) return;
+      if (!glisse && Math.abs(e.clientX - depart.x) + Math.abs(e.clientY - depart.y) > 8) {
+        glisse = true; poignee.classList.add('glisse');
+      }
+      if (glisse) {
+        poignee.style.left = (e.clientX - poignee.offsetWidth / 2) + 'px';
+        poignee.style.top = (e.clientY - poignee.offsetHeight / 2) + 'px';
+      }
+    });
+    var finDuGlisser = 0;
+    function finGeste(e) {
+      if (!depart) return;
+      if (glisse) {
+        placePoignee = { cote: e.clientX < window.innerWidth / 2 ? 'gauche' : 'droite',
+                         y: (e.clientY - poignee.offsetHeight / 2) / window.innerHeight };
+        ecrire(CLE_POIGNEE, placePoignee);
+        poignee.classList.remove('glisse');
+        placerPoignee();
+        finDuGlisser = Date.now();
+      }
+      depart = null; glisse = false;
+      reveiller();
+    }
+    poignee.addEventListener('pointerup', finGeste);
+    poignee.addEventListener('pointercancel', function (e) { finGeste(e); placerPoignee(); });
+    // Le petit menu s'ouvre au « clic » (et pas au relâchement du doigt) : sinon le clic
+    // qui suit le toucher tomberait sur le menu tout juste affiché et le refermerait.
+    poignee.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (Date.now() - finDuGlisser < 400) return;   // c'était un déplacement, pas un toucher
+      ouvrirFeuille();
+    });
+    window.addEventListener('resize', function () { if (jeuCourant) placerPoignee(); });
+
+    var feuille = $('feuille');
+    function ouvrirFeuille() {
+      if (!jeuCourant) return;
+      $('feuille-titre').textContent = jeuCourant.titre || 'Partie en cours';
+      $('feuille-image').src = jeuCourant.image || '';
+      feuille.hidden = false;
+      var b = feuille.querySelector('.principal'); if (b) b.focus();
+    }
+    function fermerFeuille() { feuille.hidden = true; }
+
+    feuille.addEventListener('click', function (e) {
+      var bouton = e.target.closest('[data-action]');
+      var action = bouton ? bouton.getAttribute('data-action') : (e.target === feuille ? 'continuer' : null);
+      if (!action) return;
+      if (action === 'continuer') {
+        fermerFeuille();
+        try { cadre.contentWindow.focus(); } catch (x) {}
+      } else if (action === 'recharger') {
+        fermerFeuille();
+        if (cadre) {
+          chargement.hidden = false;
+          cadre.classList.remove('pret');
+          try { cadre.contentWindow.location.reload(); } catch (x) { cadre.src = jeuCourant.url; }
+        }
+      } else if (action === 'menu') {
+        retourAuMenu();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !feuille.hidden) { fermerFeuille(); try { cadre.contentWindow.focus(); } catch (x) {} }
+    });
+
+    /* =====================================================================
+       4. INSTALLATION (le bandeau n'apparaît que dans le navigateur)
+       ===================================================================== */
+    var bandeau = $('installer'), aide = $('installer-aide'), boutonInstaller = $('installer-bouton');
+    var invite = null;
+    var ICONE_PARTAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M7 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H17"/></svg>';
+
+    function montrerBandeau() {
+      if (estAppli) return;
+      try { if (sessionStorage.getItem('appli-bandeau-masque')) return; } catch (e) {}
+      if (invite) {
+        aide.textContent = 'Les jeux s’ouvriront en plein écran, sans la barre du navigateur.';
+        boutonInstaller.hidden = false;
+      } else if (estIOS) {
+        aide.innerHTML = 'Dans Safari : touche <b>•••</b> ou ' + ICONE_PARTAGE + ' <b>Partager</b>, puis <b>« Sur l’écran d’accueil »</b>.';
+        boutonInstaller.hidden = true;
+      } else {
+        aide.innerHTML = 'Menu du navigateur <b>⋮</b>, puis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.';
+        boutonInstaller.hidden = true;
+      }
+      bandeau.hidden = false;
+      document.body.classList.add('avec-installer');
+    }
+    function cacherBandeau() {
+      bandeau.hidden = true;
+      document.body.classList.remove('avec-installer');
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      invite = e;
+      montrerBandeau();
+    });
+    boutonInstaller.addEventListener('click', function () {
+      if (!invite) return;
+      invite.prompt();
+      (invite.userChoice || Promise.resolve({})).then(function (choix) {
+        if (choix && choix.outcome === 'accepted') cacherBandeau();
+      });
+      invite = null;
+    });
+    $('installer-fermer').addEventListener('click', function () {
+      try { sessionStorage.setItem('appli-bandeau-masque', '1'); } catch (e) {}
+      cacherBandeau();
+    });
+    window.addEventListener('appinstalled', cacherBandeau);
+    montrerBandeau();
+
+    /* =====================================================================
+       5. SERVICE WORKER (installation + menu disponible même sans réseau)
+       ===================================================================== */
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+
+    /* =====================================================================
+       6. DÉMARRAGE
+       ===================================================================== */
+    // Affichage immédiat de la dernière copie de l'accueil, puis mise à jour depuis le site
+    var copie = lire(CLE_COPIE);
+    if (copie && copie.html) afficherAccueil(copie.html, copie.base);
+    chargerAccueil();
+
+    // De retour dans l'appli après un moment : on relit l'accueil (nouveaux jeux, nouvelles versions)
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && !jeuCourant) chargerAccueil();
+    });
+  })();
+  </script>
+</body>
+</html>
