@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les Esquisses · Mes jeux humblement Vibe Codés</title>
+  <meta name="description" content="Les jeux en cours de Cerendil1313 : GLOUPS, BlastBloque, TowerD II, Tournée Générale et Noms de Code.">
+  <style>
+    :root {
+      --fond: #f6f4ef;
+      --carte: #ffffff;
+      --texte: #1f1f1f;
+      --doux: #6b6b6b;
+      --bord: #e2ded5;
+      --accent: #1f1f1f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fond: #161616;
+        --carte: #202020;
+        --texte: #f0f0f0;
+        --doux: #a0a0a0;
+        --bord: #2f2f2f;
+        --accent: #f0f0f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--fond);
+      color: var(--texte);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    header { text-align: center; margin-bottom: 40px; }
+    h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    header p { margin: 0; color: var(--doux); }
+    header a { color: inherit; text-underline-offset: 3px; }
+
+    main {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; max-width: 560px; }
+    }
+    section { display: flex; flex-direction: column; gap: 14px; }
+    h2.colonne {
+      margin: 0 0 2px;
+      font-size: .8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--doux);
+    }
+
+    a.jeu {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: var(--carte);
+      border: 1px solid var(--bord);
+      border-radius: 14px;
+      padding: 14px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    a.jeu:hover, a.jeu:focus-visible {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      outline: none;
+    }
+    a.jeu img {
+      width: 88px;
+      height: 88px;
+      flex: none;
+      border-radius: 10px;
+      object-fit: cover;
+      display: block;
+    }
+    .infos { min-width: 0; }
+    h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+    .version { font-size: .8rem; font-weight: 500; opacity: .4; margin-left: 6px; }
+    .desc { margin: 4px 0 0; color: var(--doux); font-size: .95rem; line-height: 1.4; }
+    .joueurs { margin: 6px 0 0; font-size: .8rem; opacity: .4; }
+
+    .retour { display: inline-block; margin-bottom: 18px; color: var(--doux); text-decoration: none; font-size: .9rem; }
+    .retour:hover { color: var(--texte); }
+    .wip { font-style: italic; }
+    footer { margin-top: 48px; font-size: .85rem; color: var(--doux); }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="retour" href="../">← Mes jeux</a>
+    <h1>Les Esquisses</h1>
+    <p class="wip">Work in Progress...</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="col-solo">
+      <h2 class="colonne" id="col-solo">Solo</h2>
+
+      <a class="jeu" href="/GLOUPS/">
+        <img src="vignettes/gloups.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>GLOUPS<span class="version">alpha</span></h3>
+          <p class="desc">Avalé tout rond par l’Ogre : remonte-le de paroi en paroi avant d’être digéré.</p>
+          <p class="joueurs">1 joueur, ou 1 contre 1 en direct</p>
+        </div>
+      </a>
+
+      <a class="jeu" href="/BLASTBLOQUE/">
+        <img src="vignettes/blastbloque.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>BlastBloque<span class="version">alpha</span></h3>
+          <p class="desc">Un casse-blocs nature : fais pousser tes pièces, puis récolte-les au bon moment.</p>
+          <p class="joueurs">1 joueur</p>
+        </div>
+      </a>
+
+      <a class="jeu" href="/TOWERD-II/">
+        <img src="vignettes/towerd-ii.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>TowerD II<span class="version">alpha</span></h3>
+          <p class="desc">La suite de TowerD : la Brume descend sous Paris, puis monte jusqu’aux nuages.</p>
+          <p class="joueurs">1 joueur</p>
+        </div>
+      </a>
+    </section>
+
+    <section aria-labelledby="col-multi">
+      <h2 class="colonne" id="col-multi">Multijoueur</h2>
+
+      <a class="jeu" href="/Tournee-Generale/">
+        <img src="vignettes/tournee-generale.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>Tournée Générale<span class="version">alpha</span></h3>
+          <p class="desc">Culture générale sur un plateau en colimaçon, chacun répond sur son téléphone.</p>
+          <p class="joueurs">2 à 10 joueurs, en solo ou en équipes</p>
+        </div>
+      </a>
+
+      <a class="jeu" href="/Noms-De-Code/">
+        <img src="vignettes/noms-de-code.png" alt="" width="88" height="88">
+        <div class="infos">
+          <h3>Noms de Code<span class="version">alpha</span></h3>
+          <p class="desc">Deux équipes, vingt-cinq mots, et un seul qu’il ne faut surtout pas toucher.</p>
+          <p class="joueurs">4 à 12 joueurs, en 2 équipes</p>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer>Cerendil1313 · Les Esquisses</footer>
+</body>
+</html>

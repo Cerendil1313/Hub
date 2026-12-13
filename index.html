@@ -41,6 +41,20 @@
     h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.02em; }
     header p { margin: 0; color: var(--doux); }
     header a { color: inherit; text-underline-offset: 3px; }
+    a.esquisses {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 6px 14px;
+      border: 1px solid var(--bord);
+      border-radius: 999px;
+      background: var(--carte);
+      color: var(--doux);
+      font-size: .85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color .15s ease, color .15s ease;
+    }
+    a.esquisses:hover, a.esquisses:focus-visible { border-color: var(--accent); color: var(--texte); outline: none; }
 
     main {
       width: 100%;
@@ -101,6 +115,7 @@
   <header>
     <h1>Mes jeux humblement Vibe Codés</h1>
     <p>Preneur de tout retour : <a href="mailto:cerendil.cerendox@gmail.com">cerendil.cerendox@gmail.com</a></p>
+    <a class="esquisses" href="esquisses/">Les Esquisses →</a>
   </header>
 
   <main>
@@ -166,7 +181,7 @@
     </section>
   </main>
 
-  <footer>Cerendil1313 · Accueil v1.1</footer>
+  <footer>Cerendil1313 · Accueil v1.2</footer>
 
   <script>
     // Chaque version est lue directement dans la page du jeu (celle qui s'affiche dans le jeu).
