@@ -193,11 +193,15 @@
   (function () {
     'use strict';
 
-    var VERSION_APPLI = '1.0';
+    var VERSION_APPLI = '1.2';
     var ADRESSE_ACCUEIL = new URL('../', location.href).href;          // la page d'accueil du site (inchangée)
     var CHEMIN_ACCUEIL = new URL(ADRESSE_ACCUEIL).pathname;
     var CHEMIN_APPLI = new URL('./', location.href).pathname;
+    var ADRESSE_ESQUISSES = new URL('esquisses/', ADRESSE_ACCUEIL).href; // le second menu : « Les Esquisses »
+    var CHEMIN_ESQUISSES = new URL(ADRESSE_ESQUISSES).pathname;
+    var pageMenu = ADRESSE_ACCUEIL;                                    // le menu affiché : l'accueil ou les Esquisses
     var CLE_COPIE = 'appli-accueil-copie';
+    var CLE_COPIE_ESQUISSES = 'appli-esquisses-copie';
     var CLE_POIGNEE = 'appli-poignee';
     var CLE_COULEURS = 'appli-couleurs';
 
@@ -279,16 +283,18 @@
     function chargerAccueil() {
       if (chargementEnCours) return;
       chargementEnCours = true;
-      fetch(ADRESSE_ACCUEIL, { cache: 'no-cache' })
+      var page = pageMenu;
+      fetch(page, { cache: 'no-cache' })
         .then(function (r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
-          var base = r.url || ADRESSE_ACCUEIL;
+          var base = r.url || page;
           return r.text().then(function (t) { return { html: t, base: base }; });
         })
         .then(function (o) {
           chargementEnCours = false;
           if (!/<html|<body|<main/i.test(o.html)) throw new Error('page inattendue');
-          ecrire(CLE_COPIE, o);
+          ecrire(page === ADRESSE_ESQUISSES ? CLE_COPIE_ESQUISSES : CLE_COPIE, o);
+          if (page !== pageMenu) { chargerAccueil(); return; }   // on a changé de menu entre-temps
           if (!jeuCourant) afficherAccueil(o.html, o.base);
           else accueilEnAttente = o;
         })
@@ -298,6 +304,23 @@
         });
     }
     var accueilEnAttente = null;
+
+    // Passer de l'accueil aux Esquisses et inversement (les deux menus s'affichent dans l'appli)
+    function estEsquisses(chemin) { return chemin === CHEMIN_ESQUISSES || chemin === CHEMIN_ESQUISSES + 'index.html'; }
+    function changerMenu(adresse, sansHistorique) {
+      if (adresse === pageMenu) { window.scrollTo(0, 0); return; }
+      pageMenu = adresse;
+      accueilEnAttente = null;
+      if (!sansHistorique) {
+        if (adresse === ADRESSE_ESQUISSES) history.pushState({ menu: 'esquisses' }, '', location.pathname + location.search);
+        else if (history.state && history.state.menu) { ignorerRetour = true; history.back(); }
+      }
+      var c = lire(adresse === ADRESSE_ESQUISSES ? CLE_COPIE_ESQUISSES : CLE_COPIE);
+      if (c && c.html) afficherAccueil(c.html, c.base);
+      else zone.innerHTML = '<p class="appli-etat">Chargement des jeux…</p>', htmlAffiche = '';
+      window.scrollTo(0, 0);
+      chargerAccueil();
+    }
 
     /* =====================================================================
        2. LANCER UN JEU EN PLEIN ÉCRAN
@@ -352,8 +375,10 @@
       var url;
       try { url = new URL(a.href); } catch (x) { return; }
       if (url.origin !== location.origin) return;           // mail, autres sites : comportement normal
+      if (estEsquisses(url.pathname)) { e.preventDefault(); changerMenu(ADRESSE_ESQUISSES); return; }
       if (estAccueilOuAppli(url.pathname)) {
         e.preventDefault();
+        if (pageMenu !== ADRESSE_ACCUEIL && url.pathname.indexOf(CHEMIN_APPLI) !== 0) { changerMenu(ADRESSE_ACCUEIL); return; }
         if (url.hash && document.getElementById(url.hash.slice(1))) document.getElementById(url.hash.slice(1)).scrollIntoView();
         return;
       }
@@ -469,7 +494,9 @@
         ouvrirFeuille();
         return;
       }
-      if (!jeuCourant && etat && etat.jeu) ouvrirJeu(etat.jeu, infosPourAdresse(etat.jeu), true);
+      if (!jeuCourant && etat && etat.jeu) { ouvrirJeu(etat.jeu, infosPourAdresse(etat.jeu), true); return; }
+      // « Retour » depuis les Esquisses : on revient à l'accueil
+      if (!jeuCourant && pageMenu !== ADRESSE_ACCUEIL && !(etat && etat.menu)) changerMenu(ADRESSE_ACCUEIL, true);
     });
 
     // Adresse du type …/app/#jeu=/SNAQUE/ : on ouvre directement ce jeu (utile après un rechargement)

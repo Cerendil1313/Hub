@@ -4,7 +4,7 @@
 // la copie ne sert que si le réseau ne répond pas.
 // Les jeux eux-mêmes ne passent jamais par ici : ils sont chargés directement depuis leur dépôt.
 
-const CACHE = 'mes-jeux-appli-v1';
+const CACHE = 'mes-jeux-appli-v2';
 const COQUILLE = [
   './',
   'manifest.webmanifest',
@@ -31,7 +31,8 @@ self.addEventListener('activate', (e) => {
 function aGarder(url) {
   if (url.origin !== self.location.origin) return false;
   const p = url.pathname;
-  return p.startsWith(PORTEE) || p === ACCUEIL || p === ACCUEIL + 'index.html' || p.startsWith(ACCUEIL + 'vignettes/');
+  return p.startsWith(PORTEE) || p === ACCUEIL || p === ACCUEIL + 'index.html' || p.startsWith(ACCUEIL + 'vignettes/')
+    || p.startsWith(ACCUEIL + 'esquisses/');
 }
 
 self.addEventListener('fetch', (e) => {
